@@ -8,7 +8,23 @@ function update(){ $('words').textContent=count()+' words · minimum 50 · no ma
 function lock(){if(state.done?.[0]&&!teacher){fields.forEach(e=>e.disabled=true);for(const id of ['reason','currency','exposure','finish'])$(id).disabled=true;$('feedback').textContent='Final answers submitted. Read-only view.';}}
 function save(){if(state.done?.[0]&&!teacher)return;state.a=Object.fromEntries(fields.map(e=>[e.dataset.key,e.value]));for(const id of ['reason','currency','exposure'])state[id]=$(id).value;MC5Persist.queue(state);update();}
 function ok(e){const x=expected[e.dataset.key],tol=e.dataset.key==='rate'?.05:Math.max(.01,Math.abs(x)*.005);return e.value.trim()!==''&&Number.isFinite(Number(e.value))&&Math.abs(Number(e.value)-x)<=tol+1e-9}
-fields.forEach(e=>{e.value=state.a[e.dataset.key]??'';e.oninput=save});
+function choices(id){
+ if(id==='rate')return [4,5,6,8,16];
+ if(id==='interest')return [400000,800000,1600000,20000000,20800000];
+ if(id==='maturity')return [800000,1600000,20000000,20800000,21600000];
+ const c=Number(id.slice(-1)),maturity=id.startsWith('r4');
+ if(c===2)return [-1000000,-35000,0,35000,1000000];
+ if(c>=3)return maturity?[-21600000,-20800000,-20000000,-800000,20800000]:[-1600000,-800000,-400000,0,800000];
+ if(maturity)return [-1030000,-1000000,-30000,30000,1000000,1030000];
+ return [-35000,-25000,-20000,0,20000,25000,35000];
+}
+fields.forEach(e=>{
+ const id=e.dataset.key,values=choices(id),saved=state.a[id]??'';
+ for(const x of values)e.add(new Option(Number(x).toLocaleString('en-US')+(id==='rate'?'%':''),String(x)));
+ // Preserve exact historical values, including wrong/rounded entries, without rewriting them.
+ if(saved!==''&&![...e.options].some(o=>o.value===saved))e.add(new Option(saved+' (previously saved)',saved));
+ e.value=saved;e.onchange=save;
+});
 for(const id of ['reason','currency','exposure']){$(id).value=state[id]||'';$(id).oninput=save;}
 $('check').onclick=()=>{let n=0;fields.forEach(e=>{const good=ok(e);e.className=good?'ok':'bad';n+=good});$('feedback').textContent=n+'/'+fields.length+' numerical answers accepted. Currency: '+($('currency').value==='MXN'?'correct':'review')+'. Rate exposure: '+($('exposure').value==='Fixed'?'correct':'review')+'. Numerical errors or blanks do not block final submission. Use the formulas to review.';};
 $('finish').onclick=()=>MC5Persist.action(async()=>{if(count()<50){$('feedback').textContent='Your explanation has '+count()+' words. At least 50 required; there is no maximum.';$('reason').focus();return;}if(teacher){$('feedback').textContent='Preview complete; no student data saved.';return;}save();state.done[0]={at:new Date().toISOString()};MC5Persist.queue(state);await MC5Persist.flush();lock();});
