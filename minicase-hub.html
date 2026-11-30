@@ -538,7 +538,7 @@ function buildSectionRows(idx,secs){
       '<input class="grp-input" type="number" id="grp-'+idx+'-'+si+'" value="'+(s.groups||5)+'" min="1" max="40">'+
       '<span class="grp-label">groups</span>'+
       '<div class="tog-wrap"><span class="tlabel">Active</span><label class="toggle"><input type="checkbox" id="sec-active-'+idx+'-'+si+'" '+(s.active!==false?'checked':'')+' ><span class="tslider"></span></label></div>';
-    if(idx===4){window.location.href='minicase5.html';return;}
+    if(idx===4){r.querySelector('.grp-input').hidden=true;r.querySelector('.grp-label').textContent='40 students · Individual CCS case';}
   if(idx===3){r.querySelector('.grp-input').hidden=true;r.querySelector('.grp-label').textContent='40 students · 15 assigned versions';}
     if(idx===2){r.querySelector('.grp-input').hidden=true;r.querySelector('.grp-label').textContent='40 students · 10 assigned versions';}
     cont.appendChild(r);
