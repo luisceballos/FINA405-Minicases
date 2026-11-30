@@ -351,14 +351,15 @@ const COLL='mc405_submissions';
 function defaultSections(n){
   return Array.from({length:n},(_,i)=>({name:'Section '+(i+1),active:true,groups:5}));
 }
-const DEFAULTS={password:"FINA405",minicases:Array.from({length:4},(_,i)=>({active:false,title:'Minicase '+(i+1),description:'',sections:defaultSections(2)}))};
+const DEFAULTS={password:"FINA405",minicases:Array.from({length:5},(_,i)=>({active:false,title:'Minicase '+(i+1),description:'',sections:defaultSections(2)}))};
 
 // Preset titles/descriptions
 const MC_META=[
   {title:'Cash Flows in Foreign Currencies',description:'Cross-rates, CNY cash flow conversion, USD depreciation shock, mispricing analysis'},
   {title:'Minicase 2',description:''},
   {title:'Minicase 3',description:''},
-  {title:'Minicase 4',description:''}
+  {title:'Minicase 4',description:''},
+  {title:'Minicase 5 · Cross-Currency Swaps',description:'Lecture 13 · Three questions · Individual'}
 ];
 
 let cfg=null, currentMC=null;
@@ -393,6 +394,7 @@ function renderGrid(){
   grid.style.display='grid';
   grid.innerHTML='';
   cfg.minicases.forEach((mc,i)=>{
+    if(i===4)mc={...mc,description:'Individual · Lecture 13 CCS · Cash flows, final cost, and CFO explanation'};
     if(i===3)mc={...mc,description:'Individual report · 15 assigned versions · CAD and MXN swaps · local and USD returns'};
     if(i===2)mc={...mc,description:'Individual report · 10 assigned versions · EURUSD and EUR interest-rate risk'};
     const n=i+1, active=mc.active;
@@ -413,6 +415,7 @@ function renderGrid(){
 
 // GROUP SELECTOR
 function openGS(idx){
+  if(idx===4){window.location.href='minicase5.html';return;}
   if(idx===3){window.location.href='minicase4.html';return;}
   if(idx===2){window.location.href='minicase3.html?seccion=1';return;}
   currentMC=idx;
@@ -517,6 +520,7 @@ function renderSettings(){
         '</div>'+
       '</div>';
     c.appendChild(d);
+    if(i===4){d.querySelector('#mc-nsec-4').disabled=true;const controls=document.createElement('p');const a=document.createElement('a');a.href='mc5-instructor.html';a.textContent='MC5: view individual work, release mistaken name selections, and archive/reset attempts';controls.append(a);d.querySelector('.acc-body').prepend(controls);}
     if(i===3){d.querySelector('#mc-nsec-3').disabled=true;const controls=document.createElement('p');const a=document.createElement('a');a.href='mc4-instructor.html';a.textContent='MC4: view individual work, release mistaken name selections, and archive/reset attempts';controls.append(a);d.querySelector('.acc-body').prepend(controls);}
     if(i===2){d.querySelector('#mc-nsec-2').disabled=true;const controls=document.createElement('p');const a=document.createElement('a');a.href='mc3-instructor.html';a.textContent='MC3: view individual drafts, archive/reset students, or release previous group names';controls.append(a);d.querySelector('.acc-body').prepend(controls);}
     buildSectionRows(i,secs);
@@ -534,7 +538,8 @@ function buildSectionRows(idx,secs){
       '<input class="grp-input" type="number" id="grp-'+idx+'-'+si+'" value="'+(s.groups||5)+'" min="1" max="40">'+
       '<span class="grp-label">groups</span>'+
       '<div class="tog-wrap"><span class="tlabel">Active</span><label class="toggle"><input type="checkbox" id="sec-active-'+idx+'-'+si+'" '+(s.active!==false?'checked':'')+' ><span class="tslider"></span></label></div>';
-    if(idx===3){r.querySelector('.grp-input').hidden=true;r.querySelector('.grp-label').textContent='40 students · 15 assigned versions';}
+    if(idx===4){window.location.href='minicase5.html';return;}
+  if(idx===3){r.querySelector('.grp-input').hidden=true;r.querySelector('.grp-label').textContent='40 students · 15 assigned versions';}
     if(idx===2){r.querySelector('.grp-input').hidden=true;r.querySelector('.grp-label').textContent='40 students · 10 assigned versions';}
     cont.appendChild(r);
   });
@@ -691,6 +696,7 @@ function gradeMC1(d, A){
 
 // SUBMISSION STATUS
 async function loadStatusForMC(mcIdx){
+  if(mcIdx===4){const host=document.getElementById('mc-status-4');host.innerHTML='<a href="mc5-instructor.html">MC5 individual records, submissions and release names</a>';return;}
   if(mcIdx===3){const host=document.getElementById('mc-status-3');host.innerHTML='<a href="mc4-instructor.html">MC4 individual records, submissions and release names</a>';return;}
   if(mcIdx===2){const host=document.getElementById('mc-status-2');host.textContent='Loading individual records…';try{const snap=await db.collection('mc405_mc3_individual').get({source:'server'});host.replaceChildren();const link=document.createElement('a');link.href='mc3-instructor.html';link.textContent='View all 40 students, reset attempts and release previous group names';host.append(link);for(const d of snap.docs){const p=document.createElement('p');const v=d.data();p.textContent=v.studentName+' · V'+v.version+' · Attempt '+v.attempt+' · '+v.status;host.append(p);}if(!snap.size)host.append(document.createTextNode(' — No individual work started. Previous group work is in instructor controls.'));}catch(e){host.textContent=e.message;}return;}
 
@@ -768,6 +774,7 @@ function subMcChanged(){
   grpSel.innerHTML='<option value="">— Group —</option>';
   grpSel.disabled=true;
   if(mcIdx===''){secSel.disabled=true;return;}
+  if(mcIdx==='4'){secSel.disabled=true;grpSel.disabled=true;document.getElementById('sub-data').innerHTML='<iframe title="MC5 individual records" src="mc5-instructor.html" style="width:100%;height:850px;border:0"></iframe>';return;}
   if(mcIdx==='3'){secSel.disabled=true;grpSel.disabled=true;document.getElementById('sub-data').innerHTML='<iframe title="MC4 individual records" src="mc4-instructor.html" style="width:100%;height:850px;border:0"></iframe>';return;}
   if(mcIdx==='2'){secSel.disabled=true;grpSel.disabled=true;document.getElementById('sub-data').innerHTML='<iframe title="MC3 individual records and name release" src="mc3-instructor.html" style="width:100%;height:850px;border:0"></iframe>';return;}
   const mc=cfg.minicases[parseInt(mcIdx)];
@@ -790,6 +797,7 @@ function subSecChanged(){
 }
 async function loadSubmission(){
   const mcIdx=document.getElementById('sub-mc').value;
+  if(mcIdx==='4'){document.getElementById('sub-data').innerHTML='<iframe title="MC5 individual records" src="mc5-instructor.html" style="width:100%;height:850px;border:0"></iframe>';return;}
   if(mcIdx==='3'){document.getElementById('sub-data').innerHTML='<iframe title="MC4 individual records" src="mc4-instructor.html" style="width:100%;height:850px;border:0"></iframe>';return;}
   if(mcIdx==='2'){document.getElementById('sub-data').innerHTML='<iframe title="MC3 individual records" src="mc3-instructor.html" style="width:100%;height:850px;border:0"></iframe>';return;}
   const sec=document.getElementById('sub-sec').value;
@@ -1691,4 +1699,3 @@ loadHub();
 </script>
 </body>
 </html>
-
